@@ -48,16 +48,11 @@ function foodItem(key){
     return {name:f[0], per:f[1], unit:f[2], label:f[3], nut:{kcal:f[4], protein:f[5], carbs:f[6], fat:f[7], fibre:f[8], sugar:f[9], satfat:f[10], salt:f[11]}}; }
   const f = data.foods[key.slice(2)]; if (!f) return null;
   const nut = {}; for (const n of NUTS) nut[n] = +f[n] || 0;
-  return {name:f.name, per:+f.per || 1, unit:f.unit || 'serving', label:f.label || '', def:+f.def || 0, nut};
+  return {name:f.name, per:+f.per || 1, unit:f.unit || 'serving', label:f.label || '', def:+f.def || 0, servingLabel:f.servingLabel || '', nut};
 }
 function recipeTotals(r){ const t = totals(r.items || []); const per = {}; const p = Math.max(+r.portions || 1, 0.01); for (const n of NUTS) per[n] = t[n] / p; return {total:t, per}; }
 const isWeight = u => u === 'g' || u === 'ml';
 function scaled(item, qty){ const f = isWeight(item.unit) ? qty / item.per : qty; const o = {}; for (const n of NUTS) o[n] = Math.round((item.nut[n] || 0) * f * 10) / 10; return o; }
-function qtyLabel(item, qty){
-  if (isWeight(item.unit)) return r1(qty) + ' ' + item.unit;
-  if (item.unit === 'portion') return r1(qty) + (qty === 1 ? ' portion' : ' portions');
-  return item.label ? r1(qty) + ' × ' + item.label : r1(qty) + (qty === 1 ? ' serving' : ' servings');
-}
 const basisText = it => (isWeight(it.unit) ? 'per ' + it.per + ' ' + it.unit : (it.label || (it.unit === 'portion' ? 'per portion' : 'per serving'))) + ' · ' + r0(it.nut.kcal) + ' kcal · ' + r1(it.nut.protein) + ' g protein';
 const guessMeal = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks'; };
 
@@ -153,7 +148,7 @@ function viewTogether(){
   <section class="card"><h3>Points by day</h3><div class="week">${grid}</div></section>
   ${L.jordan + L.laura > 0 ? `<section class="card"><h3>Last week</h3><p>${esc(P.jordan.name)} ${L.jordan} · ${esc(P.laura.name)} ${L.laura}</p></section>` : ''}
   <section class="card"><details><summary>How points work</summary><ul>
-    <li>Diary complete (breakfast, lunch and dinner logged): 20</li><li>Calories within 10% of your own target: 25</li><li>Protein target reached: 25</li><li>Step target reached: 15</li><li>Fibre target reached: 10</li><li>Water target reached: 5</li>
+    <li>Diary complete (breakfast, dinner and tea logged): 20</li><li>Calories within 10% of your own target: 25</li><li>Protein target reached: 25</li><li>Step target reached: 15</li><li>Fibre target reached: 10</li><li>Water target reached: 5</li>
     <li>No points for eating less, exercising more or losing weight faster.</li></ul></details></section>`;
 }
 
