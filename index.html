@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#f3eefa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#150e21" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body data-who="jordan">
 
@@ -40,7 +40,7 @@
   <nav class="tabs" aria-label="Sections">
     <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke-width="3.4"/></svg>Today</a>
     <a href="#diary" data-tab="diary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Diary</a>
-    <a href="#recipes" data-tab="recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M13.5 7c0-1.5 1.5-1.5 1.5-3"/></svg>Recipes</a>
+    <a href="#recipes" data-tab="recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M13.5 7c0-1.5 1.5-1.5 1.5-3"/></svg>Meals</a>
     <a href="#together" data-tab="together"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Together</a>
     <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/><path d="M3 21h18"/></svg>Progress</a>
   </nav>
@@ -50,15 +50,16 @@
 <aside id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></aside>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="auth" hidden></div>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" integrity="sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB" crossorigin="anonymous" defer></script>
 
-<script src="js/core.js"></script>
-<script src="js/store.js"></script>
-<script src="js/views.js"></script>
-<script src="js/sheets.js"></script>
-<script src="js/scan.js"></script>
-<script src="js/main.js"></script>
+<script src="js/core.js?v=2"></script>
+<script src="js/store.js?v=2"></script>
+<script src="js/views.js?v=2"></script>
+<script src="js/sheets.js?v=2"></script>
+<script src="js/scan.js?v=2"></script>
+<script src="js/meals.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
 </body>
 </html>
