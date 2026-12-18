@@ -74,7 +74,8 @@ const OFF_FIELDS = 'fields=code,product_name,brands,nutriments,serving_size,serv
 /* Turn an Open Food Facts product into one of our foods. ok is false when it has no name or no calories. */
 function offToFood(p, code){
   const n = p.nutriments || {}, g = k => { const v = Number(n[k]); return Number.isFinite(v) ? Math.round(v * 10) / 10 : 0; };
-  const brand = String(Array.isArray(p.brands) ? p.brands[0] || '' : p.brands || '').split(',')[0].trim();
+  let brand = String(Array.isArray(p.brands) ? p.brands[0] || '' : p.brands || '').split(',')[0].replace(/^[a-z]{2}:/, '').trim();
+  if (!/[A-Z ]/.test(brand)) brand = brand.replace(/-/g, ' ');
   const pname = String(p.product_name || '').trim();
   const name = (pname + (brand && !pname.toLowerCase().includes(brand.toLowerCase()) ? ' (' + brand + ')' : '')).slice(0, 90);
   const kcal = n['energy-kcal_100g'] != null ? g('energy-kcal_100g') : (n['energy_100g'] != null ? Math.round(Number(n['energy_100g']) / 4.184) : 0);
@@ -111,6 +112,23 @@ async function lookupBarcode(raw){
 
 /* ---------- searching the product database by name ---------- */
 let onlineSeq = 0, onlineTimer = null;
+/* two public search services: the UK one gives the best matches but is sometimes switched off under load, so the worldwide one is the fallback */
+const OFF_SEARCH = [
+  q => 'https://uk.openfoodfacts.org/cgi/search.pl?search_terms=' + encodeURIComponent(q) + '&search_simple=1&action=process&json=1&page_size=24&' + OFF_FIELDS,
+  q => 'https://search.openfoodfacts.org/search?page_size=40&q=' + encodeURIComponent(q) + '&' + OFF_FIELDS
+];
+async function offSearch(q){
+  let last = null;
+  for (const make of OFF_SEARCH) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const r = await fetch(make(q), {signal:ctl.signal}); if (!r.ok) throw new Error('status ' + r.status);
+      const j = await r.json(), list = j.products || j.hits; if (!Array.isArray(list)) throw new Error('unexpected reply');
+      return list;
+    } catch (e) { last = e; } finally { clearTimeout(timer); }
+  }
+  throw last;
+}
 const paintOnline = () => { const el = $('#fd-online'); if (el) el.innerHTML = onlineHTML(); };
 function onlineHTML(){
   const o = sheet && sheet.online; if (!o) return '';
@@ -131,13 +149,13 @@ async function searchOnline(){
   if (sheet.online && sheet.online.q === q && sheet.online.status !== 'error') return;
   const seq = ++onlineSeq; sheet.online = {q, status:'loading', items:[]}; paintOnline();
   try {
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
-    const r = await fetch('https://uk.openfoodfacts.org/cgi/search.pl?search_terms=' + encodeURIComponent(q) + '&search_simple=1&action=process&json=1&page_size=24&' + OFF_FIELDS, {signal:ctl.signal});
-    clearTimeout(timer); const j = await r.json();
+    const list = await offSearch(q);
     if (seq !== onlineSeq || !sheet) return;
     const items = [], seen = new Set();
-    for (const p of (j.products || [])) { const code = String(p.code || '').replace(/\D/g, ''); if (!code || seen.has(code)) continue; const f = offToFood(p, code); if (f.ok) { seen.add(code); items.push(f.food); } }
-    sheet.online = {q, status:'done', items};
+    for (const p of list) { const code = String(p.code || '').replace(/\D/g, ''); if (!code || seen.has(code)) continue; const f = offToFood(p, code); if (f.ok) { seen.add(code); items.push(f.food); } }
+    /* barcodes beginning 50 are registered in the UK, so those products go first */
+    const uk = f => /^0*50/.test(f.barcode) ? 0 : 1;
+    sheet.online = {q, status:'done', items:items.map((f, i) => [f, i]).sort((x, y) => uk(x[0]) - uk(y[0]) || x[1] - y[1]).map(x => x[0]).slice(0, 24)};
   } catch (e) { if (seq !== onlineSeq || !sheet) return; sheet.online = {q, status:'error', items:[]}; }
   paintOnline();
 }
