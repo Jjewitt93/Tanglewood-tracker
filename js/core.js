@@ -16,7 +16,8 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 const NUTS = ['kcal','protein','carbs','fat','fibre','sugar','satfat','salt'];
 const NUT_LABEL = {kcal:'Calories', protein:'Protein', carbs:'Carbohydrates', fat:'Fat', fibre:'Fibre', sugar:'Sugar', satfat:'Saturated fat', salt:'Salt'};
-const MEALS = [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snacks','Snacks']];
+/* the keys are fixed; the labels follow how the household talks: dinner at midday, tea in the evening */
+const MEALS = [['breakfast','Breakfast'],['lunch','Dinner'],['dinner','Tea'],['snacks','Snacks']];
 const WHO = ['jordan','laura'];
 const CRIT = [['diary','Diary complete',20],['kcal','Calories in range',25],['protein','Protein target',25],['steps','Step target',15],['fibre','Fibre target',10],['water','Water target',5]];
 /* UK reference intakes for an average adult, shown as a guide maximum */
@@ -67,9 +68,9 @@ const COMMON = [
 ];
 
 /* ---------- state ---------- */
-const ui = {tab:'today', who:'jordan', date:today(), range:'3M'};
+const ui = {tab:'today', who:'jordan', date:today(), range:'3M', mealsTab:'plan', planWeek:weekStart(today())};
 let sheet = null;
-const data = {people:{}, foods:{}, recipes:{}, entries:{}, weights:{}, days:{}};
+const data = {people:{}, foods:{}, recipes:{}, entries:{}, weights:{}, days:{}, plan:{}, shop:{}, cupboard:{}};
 const COLS = Object.keys(data);
 const sync = {mode:'connecting', loaded:false, note:'', email:''};
 let sb = null, channel = null, lastLoad = 0, whoSet = false, authKey = '';
